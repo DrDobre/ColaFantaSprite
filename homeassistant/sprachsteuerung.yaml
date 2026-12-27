@@ -1,0 +1,100 @@
+# Sprachbefehle für Home Assistant (Assist)
+# Einfügen: Einstellungen -> Automationen & Szenen -> Automation erstellen
+#           -> Neue Automation -> ⋮ (oben rechts) -> In YAML bearbeiten -> alles ersetzen -> Speichern
+#
+# Voraussetzung: In Home Assistant gibt es die Bereiche (Einstellungen -> Bereiche)
+#   Kammer, Flur, Küche, Badezimmer, Wohnzimmer
+# und die Lampen sind dem richtigen Bereich zugeordnet.
+# Die zwei Wohnzimmer-Lampen einzeln: Entitäts-IDs unten (light.wohnzimmer_...) prüfen und ggf. anpassen
+#   (Einstellungen -> Geräte & Dienste -> Entitäten -> Lampe anklicken -> Zahnrad -> Entitäts-ID).
+#
+# Beispiele (immer nach dem Aktivierungswort, z. B. "Hey Jarvis, Küche aus"):
+#   Küche an / Küche ein / Küche aus
+#   Bad aus / Badezimmer an
+#   Wohnzimmer aus        (beide Wohnzimmer-Lampen)
+#   Nachtlicht an
+#   Leuchte aus           (nur die Wohnzimmer-Leuchte)
+#   Alles aus
+
+alias: Sprachsteuerung – Räume ein/aus
+description: Kurze Sprachbefehle wie "Küche aus" für alle Räume
+mode: queued
+triggers:
+  - trigger: conversation
+    command: ["Kammer (an|ein)"]
+    id: Kammer|on
+  - trigger: conversation
+    command: ["Kammer aus"]
+    id: Kammer|off
+
+  - trigger: conversation
+    command: ["Flur (an|ein)"]
+    id: Flur|on
+  - trigger: conversation
+    command: ["Flur aus"]
+    id: Flur|off
+
+  - trigger: conversation
+    command: ["Küche (an|ein)"]
+    id: Küche|on
+  - trigger: conversation
+    command: ["Küche aus"]
+    id: Küche|off
+
+  - trigger: conversation
+    command: ["(Bad|Badezimmer) (an|ein)"]
+    id: Badezimmer|on
+  - trigger: conversation
+    command: ["(Bad|Badezimmer) aus"]
+    id: Badezimmer|off
+
+  - trigger: conversation
+    command: ["Wohnzimmer (an|ein)"]
+    id: Wohnzimmer|on
+  - trigger: conversation
+    command: ["Wohnzimmer aus"]
+    id: Wohnzimmer|off
+
+  - trigger: conversation
+    command: ["Nachtlicht (an|ein)"]
+    id: Nachtlicht|on
+  - trigger: conversation
+    command: ["Nachtlicht aus"]
+    id: Nachtlicht|off
+
+  - trigger: conversation
+    command: ["[Wohnzimmer] Leuchte (an|ein)"]
+    id: Leuchte|on
+  - trigger: conversation
+    command: ["[Wohnzimmer] Leuchte aus"]
+    id: Leuchte|off
+
+  - trigger: conversation
+    command: ["Alles aus", "Alle Lichter aus"]
+    id: Alles|off
+
+actions:
+  - variables:
+      raum: "{{ trigger.id.split('|')[0] }}"
+      schalten: "{{ trigger.id.split('|')[1] }}"
+  - choose:
+      - conditions: "{{ raum == 'Nachtlicht' }}"
+        sequence:
+          - action: "light.turn_{{ schalten }}"
+            target:
+              entity_id: light.wohnzimmer_nachtlicht   # <- ggf. anpassen
+      - conditions: "{{ raum == 'Leuchte' }}"
+        sequence:
+          - action: "light.turn_{{ schalten }}"
+            target:
+              entity_id: light.wohnzimmer_leuchte      # <- ggf. anpassen
+      - conditions: "{{ raum == 'Alles' }}"
+        sequence:
+          - action: light.turn_off
+            target:
+              entity_id: all
+    default:
+      - action: "light.turn_{{ schalten }}"
+        target:
+          area_id: "{{ area_id(raum) }}"
+  - set_conversation_response: "Okay"
