@@ -34,4 +34,4 @@ Als bevorzugten Assistenten markieren.
 
 ## 6. Kurze Befehle
 `homeassistant/sprachsteuerung.yaml` als neue Automation einfügen (Anleitung steht oben in der Datei).
-Danach: „Hey Jarvis, Küche aus“, „Hey Jarvis, Nachtlicht an“, „Hey Jarvis, alles aus“.
+Danach z. B.: „Hey Jarvis, Wohnzimmer Leuchte an“, „Hey Jarvis, Nachtlicht aus“, „Hey Jarvis, Küche heller“, „Hey Jarvis, Küche dunkler“, „Hey Jarvis, alles aus“.

@@ -2,72 +2,84 @@
 # Einfügen: Einstellungen -> Automationen & Szenen -> Automation erstellen
 #           -> Neue Automation -> ⋮ (oben rechts) -> In YAML bearbeiten -> alles ersetzen -> Speichern
 #
-# Voraussetzung: In Home Assistant gibt es die Bereiche (Einstellungen -> Bereiche)
-#   Kammer, Flur, Küche, Badezimmer, Wohnzimmer
-# und die Lampen sind dem richtigen Bereich zugeordnet.
-# Die zwei Wohnzimmer-Lampen einzeln: Entitäts-IDs unten (light.wohnzimmer_...) prüfen und ggf. anpassen
-#   (Einstellungen -> Geräte & Dienste -> Entitäten -> Lampe anklicken -> Zahnrad -> Entitäts-ID).
+# Voraussetzung: Bereiche Kammer, Flur, Küche, Badezimmer, Wohnzimmer existieren und die Lampen
+# sind zugeordnet. Die Wohnzimmer-Lampen werden über ihren Namen gefunden: ihr Name muss
+# "Leuchte" bzw. "Nachtlicht" enthalten (so wie in Apple Home). Entitäts-IDs braucht man nicht.
 #
-# Beispiele (immer nach dem Aktivierungswort, z. B. "Hey Jarvis, Küche aus"):
-#   Küche an / Küche ein / Küche aus
-#   Bad aus / Badezimmer an
-#   Wohnzimmer aus        (beide Wohnzimmer-Lampen)
-#   Nachtlicht an
-#   Leuchte aus           (nur die Wohnzimmer-Leuchte)
+# Befehle (nach dem Aktivierungswort, z. B. "Hey Jarvis, Nachtlicht an"):
+#   Wohnzimmer Leuchte an / aus      (auch nur "Leuchte an")
+#   Nachtlicht an / aus              (auch "Wohnzimmer Nachtlicht an")
+#   Küche heller / Küche dunkler     (je 25 %; die Küchenlampe muss dimmbar sein)
+#   Küche hell / Küche gedimmt       (100 % / 20 %)
+#   Küche, Flur, Kammer, Bad, Wohnzimmer an / aus
 #   Alles aus
+# "an" geht auch als "ein", "einschalten", "anschalten"; "aus" auch als "ausschalten".
 
-alias: Sprachsteuerung – Räume ein/aus
-description: Kurze Sprachbefehle wie "Küche aus" für alle Räume
+alias: Sprachsteuerung – Lampen
+description: Kurze Sprachbefehle für alle Lampen
 mode: queued
 triggers:
   - trigger: conversation
-    command: ["Kammer (an|ein)"]
-    id: Kammer|on
+    command: ["[Wohnzimmer] Leuchte (an|ein|einschalten|anschalten)"]
+    id: Leuchte|on
   - trigger: conversation
-    command: ["Kammer aus"]
-    id: Kammer|off
+    command: ["[Wohnzimmer] Leuchte (aus|ausschalten)"]
+    id: Leuchte|off
 
   - trigger: conversation
-    command: ["Flur (an|ein)"]
-    id: Flur|on
-  - trigger: conversation
-    command: ["Flur aus"]
-    id: Flur|off
-
-  - trigger: conversation
-    command: ["Küche (an|ein)"]
-    id: Küche|on
-  - trigger: conversation
-    command: ["Küche aus"]
-    id: Küche|off
-
-  - trigger: conversation
-    command: ["(Bad|Badezimmer) (an|ein)"]
-    id: Badezimmer|on
-  - trigger: conversation
-    command: ["(Bad|Badezimmer) aus"]
-    id: Badezimmer|off
-
-  - trigger: conversation
-    command: ["Wohnzimmer (an|ein)"]
-    id: Wohnzimmer|on
-  - trigger: conversation
-    command: ["Wohnzimmer aus"]
-    id: Wohnzimmer|off
-
-  - trigger: conversation
-    command: ["Nachtlicht (an|ein)"]
+    command: ["[Wohnzimmer] Nachtlicht (an|ein|einschalten|anschalten)"]
     id: Nachtlicht|on
   - trigger: conversation
-    command: ["Nachtlicht aus"]
+    command: ["[Wohnzimmer] Nachtlicht (aus|ausschalten)"]
     id: Nachtlicht|off
 
   - trigger: conversation
-    command: ["[Wohnzimmer] Leuchte (an|ein)"]
-    id: Leuchte|on
+    command: ["Küche heller", "Küche [etwas] heller", "[Licht] [in der] Küche heller"]
+    id: Küche|heller
   - trigger: conversation
-    command: ["[Wohnzimmer] Leuchte aus"]
-    id: Leuchte|off
+    command: ["Küche dunkler", "Küche [etwas] dunkler", "[Licht] [in der] Küche dunkler"]
+    id: Küche|dunkler
+  - trigger: conversation
+    command: ["Küche [ganz] hell"]
+    id: Küche|hell
+  - trigger: conversation
+    command: ["Küche gedimmt", "Küche gemütlich"]
+    id: Küche|gedimmt
+
+  - trigger: conversation
+    command: ["Küche (an|ein|einschalten|anschalten)"]
+    id: Küche|on
+  - trigger: conversation
+    command: ["Küche (aus|ausschalten)"]
+    id: Küche|off
+
+  - trigger: conversation
+    command: ["Kammer (an|ein|einschalten|anschalten)"]
+    id: Kammer|on
+  - trigger: conversation
+    command: ["Kammer (aus|ausschalten)"]
+    id: Kammer|off
+
+  - trigger: conversation
+    command: ["Flur (an|ein|einschalten|anschalten)"]
+    id: Flur|on
+  - trigger: conversation
+    command: ["Flur (aus|ausschalten)"]
+    id: Flur|off
+
+  - trigger: conversation
+    command: ["(Bad|Badezimmer) (an|ein|einschalten|anschalten)"]
+    id: Badezimmer|on
+  - trigger: conversation
+    command: ["(Bad|Badezimmer) (aus|ausschalten)"]
+    id: Badezimmer|off
+
+  - trigger: conversation
+    command: ["Wohnzimmer (an|ein|einschalten|anschalten)"]
+    id: Wohnzimmer|on
+  - trigger: conversation
+    command: ["Wohnzimmer (aus|ausschalten)"]
+    id: Wohnzimmer|off
 
   - trigger: conversation
     command: ["Alles aus", "Alle Lichter aus"]
@@ -75,26 +87,47 @@ triggers:
 
 actions:
   - variables:
-      raum: "{{ trigger.id.split('|')[0] }}"
-      schalten: "{{ trigger.id.split('|')[1] }}"
+      ziel: "{{ trigger.id.split('|')[0] }}"
+      befehl: "{{ trigger.id.split('|')[1] }}"
+      # Wohnzimmer-Lampen über ihren Namen finden
+      lampen: >
+        {% if ziel in ['Leuchte', 'Nachtlicht'] %}
+          {{ area_entities('Wohnzimmer') | select('match', 'light\.') | expand
+             | selectattr('name', 'search', ziel) | map(attribute='entity_id') | list }}
+        {% else %}
+          []
+        {% endif %}
   - choose:
-      - conditions: "{{ raum == 'Nachtlicht' }}"
+      # Einzelne Wohnzimmer-Lampe
+      - conditions: "{{ ziel in ['Leuchte', 'Nachtlicht'] }}"
         sequence:
-          - action: "light.turn_{{ schalten }}"
+          - if: "{{ lampen | count == 0 }}"
+            then:
+              - set_conversation_response: "Ich finde im Wohnzimmer keine Lampe namens {{ ziel }}."
+              - stop: nicht gefunden
+          - action: "light.turn_{{ befehl }}"
             target:
-              entity_id: light.wohnzimmer_nachtlicht   # <- ggf. anpassen
-      - conditions: "{{ raum == 'Leuchte' }}"
+              entity_id: "{{ lampen }}"
+      # Küche dimmen
+      - conditions: "{{ befehl in ['heller', 'dunkler', 'hell', 'gedimmt'] }}"
         sequence:
-          - action: "light.turn_{{ schalten }}"
+          - action: light.turn_on
             target:
-              entity_id: light.wohnzimmer_leuchte      # <- ggf. anpassen
-      - conditions: "{{ raum == 'Alles' }}"
+              area_id: "{{ area_id(ziel) }}"
+            data: >
+              {% if befehl == 'heller' %}{{ {'brightness_step_pct': 25} }}
+              {% elif befehl == 'dunkler' %}{{ {'brightness_step_pct': -25} }}
+              {% elif befehl == 'hell' %}{{ {'brightness_pct': 100} }}
+              {% else %}{{ {'brightness_pct': 20} }}{% endif %}
+      # Alles aus
+      - conditions: "{{ ziel == 'Alles' }}"
         sequence:
           - action: light.turn_off
             target:
               entity_id: all
+    # Ganzer Raum an/aus
     default:
-      - action: "light.turn_{{ schalten }}"
+      - action: "light.turn_{{ befehl }}"
         target:
-          area_id: "{{ area_id(raum) }}"
+          area_id: "{{ area_id(ziel) }}"
   - set_conversation_response: "Okay"
