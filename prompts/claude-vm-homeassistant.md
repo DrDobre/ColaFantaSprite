@@ -2,6 +2,8 @@ Du läufst auf claude-vm in meinem Heimnetz. Richte bitte Home Assistant mit Spr
 Vorlagen liegen im GitHub-Repo DrDobre/ColaFantaSprite, Branch claude/awesome-cray-infiih
 (README.md, proxmox/, homeassistant/sprachsteuerung.yaml). Klone es zuerst.
 Frag mich, bevor du etwas löschst, eine VM neu anlegst oder Geräte aus Apple Home entfernst.
+WICHTIG: Öffne keine Ports nach außen. Keine Portfreigaben am Router, kein UPnP, keine Tunnel
+(Cloudflare, ngrok o. ä.), keine Fernzugriffs-Dienste. Alles bleibt im lokalen Netz.
 
 1. Bestandsaufnahme
    - Ist Home Assistant erreichbar (http://homeassistant.local:8123 oder per IP)?
